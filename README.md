@@ -7,36 +7,42 @@ SchemaTix helps developers identify potential application failures before implem
 
 > **Safety Notice:** SchemaTix never modifies production databases and never executes untrusted uploaded application code on the host system.
 
-## Status
+## Tech Stack
+- **Frontend:** Flutter (Web & Windows), Material 3 (Dark mode default — Electric Blue, Purple, Cyan), `dio`, `provider`, `file_picker`, `shared_preferences`, `google_fonts`
+- **Backend:** Python 3.13, FastAPI, Uvicorn, Pydantic v2, SQLAlchemy 2.0, Alembic, Argon2id, PyJWT, SlowAPI
+- **Database:** PostgreSQL (+ `pgvector` ready for Phase 5)
+- **Analyzers:** SQLGlot, Python AST, Tree-sitter (Python & Java)
 
-- **Phase 1 (Complete):** Project structure, FastAPI backend foundation, PostgreSQL relational schema & Alembic migrations, JWT + Argon2id auth with server-side logout revocation, project CRUD & ownership isolation, live dashboard summary, and React + Tailwind dark-mode-default UI (Electric Blue / Purple / Cyan).
-- **Phase 2 (Complete):** Landing Page with interactive sample migration demo, PostgreSQL SQLGlot schema parser, Python AST & Tree-sitter Python/Java source analyzer, safe ZIP extraction (zip-slip/size/count protection), dynamic SQL `Needs Manual Review` detection, Schema Explorer UI, Source Code Analyzer UI (VS Code-inspired viewer + dependency highlighting), project metadata extensions (`programming_language`, `application_type`, `health_status`, duplicate config), and realistic sample fixtures under `sample_projects/`.
-- **Phases 3–8 (Next):** NetworkX + React Flow Interactive Dependency Graph, Migration Impact Analyzer (What-If Simulator) & Risk Assessment Center, pgvector RAG & LangGraph agents (`Ask SchemaTix`), Automated Regression Testing in isolated Docker PostgreSQL, ReportLab PDF/JSON reports, and full Analysis History comparison.
+## Status
+- **Phase 1 (Complete):** Project structure, FastAPI backend foundation, PostgreSQL relational schema & Alembic migrations, JWT + Argon2id auth with server-side logout revocation, project CRUD & ownership isolation, live dashboard summary, and Flutter Material 3 UI.
+- **Phase 2 (Complete):** Landing Page with interactive sample migration demo, PostgreSQL SQLGlot schema parser, Python AST & Tree-sitter Python/Java source analyzer, safe ZIP extraction (zip-slip/size/count protection), dynamic SQL `Needs Manual Review` detection, Schema Explorer UI, Source Code Analyzer UI, project metadata extensions (`programming_language`, `application_type`, `health_status`, duplicate config), and realistic sample fixtures under `sample_projects/`.
+- **Phases 3–8 (Next):** NetworkX + interactive Flutter Dependency Graph, Migration Impact Analyzer (What-If Simulator) & Risk Assessment Center, pgvector RAG & LangGraph agents (`Ask SchemaTix`), Automated Regression Testing in isolated Docker PostgreSQL, ReportLab PDF/JSON reports, and full Analysis History comparison.
 
 ## Quick Start
 
-### Docker Compose
-```bash
-cp .env.example .env
+### 1. Backend (PostgreSQL via Docker Compose or Local)
+```powershell
+copy .env.example .env
+# Option A: Start PostgreSQL (+ pgvector) and FastAPI with Docker Compose
 docker compose up --build
-```
-- Frontend: http://localhost:5173
-- Backend API & Swagger Docs: http://localhost:8000/docs
 
-### Local Development
-Backend:
-```powershell
+# Option B: Run FastAPI locally
 cd backend
-.\.venv\Scripts\Activate.ps1
-alembic upgrade head
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+.\.venv\Scripts\uvicorn.exe app.main:app --reload --host 127.0.0.1 --port 8000
 ```
+API Docs: http://127.0.0.1:8000/docs
 
-Frontend:
+### 2. Frontend (Flutter)
 ```powershell
-cd frontend
-npm install
-npm run dev
+cd flutter_app
+flutter pub get
+flutter run -d chrome
+# Or run as a native Windows desktop app:
+# flutter run -d windows
+```
+Override the backend URL if needed:
+```powershell
+flutter run -d chrome --dart-define=API_URL=http://127.0.0.1:8000/api
 ```
 
 ## Sample Fixtures
@@ -50,8 +56,9 @@ npm run dev
 cd backend
 .\.venv\Scripts\pytest.exe -v
 
-# Frontend (Vitest + production build)
-cd frontend
-npm test
-npm run build
+# Frontend (Flutter)
+cd flutter_app
+flutter analyze
+flutter test
+flutter build web
 ```
