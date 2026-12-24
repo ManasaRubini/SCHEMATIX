@@ -4,9 +4,15 @@ import '../core/app_theme.dart';
 import '../core/formatters.dart';
 import '../providers/auth_provider.dart';
 import '../providers/theme_provider.dart';
+import '../screens/ai_assistant_screen.dart';
 import '../screens/dashboard_screen.dart';
-import '../screens/phase_placeholder_screen.dart';
+import '../screens/dependency_graph_screen.dart';
+import '../screens/history_screen.dart';
+import '../screens/migration_analyzer_screen.dart';
 import '../screens/projects_screen.dart';
+import '../screens/regression_tests_screen.dart';
+import '../screens/reports_screen.dart';
+import '../screens/risk_assessment_screen.dart';
 import '../screens/schema_explorer_screen.dart';
 import '../screens/settings_screen.dart';
 import '../screens/source_analyzer_screen.dart';
@@ -16,8 +22,7 @@ import 'status_badge.dart';
 class _NavItem {
   final String label;
   final IconData icon;
-  final String? phaseTag;
-  const _NavItem(this.label, this.icon, [this.phaseTag]);
+  const _NavItem(this.label, this.icon);
 }
 
 const _navItems = [
@@ -25,13 +30,13 @@ const _navItems = [
   _NavItem('My Projects', Icons.folder_outlined),
   _NavItem('Schema Explorer', Icons.storage_outlined),
   _NavItem('Source Analyzer', Icons.code_rounded),
-  _NavItem('Dependency Graph', Icons.account_tree_outlined, 'P3'),
-  _NavItem('Migration Analyzer', Icons.warning_amber_rounded, 'P4'),
-  _NavItem('Risk Assessment', Icons.shield_outlined, 'P4'),
-  _NavItem('AI Assistant', Icons.auto_awesome_outlined, 'P5'),
-  _NavItem('Regression Tests', Icons.science_outlined, 'P7'),
-  _NavItem('Reports', Icons.description_outlined, 'P7'),
-  _NavItem('Analysis History', Icons.history, 'P8'),
+  _NavItem('Dependency Graph', Icons.account_tree_outlined),
+  _NavItem('Migration Analyzer', Icons.warning_amber_rounded),
+  _NavItem('Risk Assessment', Icons.shield_outlined),
+  _NavItem('AI Assistant', Icons.auto_awesome_outlined),
+  _NavItem('Regression Tests', Icons.science_outlined),
+  _NavItem('Reports', Icons.description_outlined),
+  _NavItem('Analysis History', Icons.history),
   _NavItem('Settings', Icons.settings_outlined),
 ];
 
@@ -65,68 +70,19 @@ class _AppShellState extends State<AppShell> {
       case 3:
         return SourceAnalyzerScreen(initialProjectId: _activeProjectId, onNavigate: _navigate);
       case 4:
-        return const PhasePlaceholderScreen(
-          title: 'Interactive Dependency Graph',
-          phase: '3',
-          description: 'Trace database tables, columns, SQL queries, backend functions, and files with NetworkX DFS/BFS traversal.',
-          features: [
-            'Draggable nodes with zoom, pan, search, and node-type filters.',
-            'Risk-based highlighting (red/orange/green/gray) and Impact Path Explorer.',
-          ],
-        );
+        return DependencyGraphScreen(initialProjectId: _activeProjectId, onNavigate: _navigate);
       case 5:
-        return const PhasePlaceholderScreen(
-          title: 'Migration Impact Analyzer',
-          phase: '4',
-          description: 'Simulate database schema changes and compare What-If scenarios before modifying your database.',
-          features: [
-            'Supports rename/delete/add table or column, data type changes, constraints, nullability, and foreign keys.',
-            'What-If simulator comparing multiple migration proposals side by side.',
-          ],
-        );
+        return MigrationAnalyzerScreen(initialProjectId: _activeProjectId, onNavigate: _navigate);
       case 6:
-        return const PhasePlaceholderScreen(
-          title: 'Risk Assessment Center',
-          phase: '4',
-          description: 'Explainable rule-based Low, Medium, High, and Critical classifications with source evidence.',
-          features: [
-            'Explains what changed, affected component, why it fails, confidence, and recommended fixes.',
-          ],
-        );
+        return RiskAssessmentScreen(initialProjectId: _activeProjectId, onNavigate: _navigate);
       case 7:
-        return const PhasePlaceholderScreen(
-          title: 'AI Recommendation Assistant',
-          phase: '5–6',
-          description: 'RAG-grounded explanations and Ask SchemaTix chatbot built on verified analysis evidence.',
-          features: [
-            'pgvector embeddings + 5-agent LangGraph workflow.',
-            'Separates verified findings, AI suggestions, and uncertain patterns.',
-          ],
-        );
+        return AiAssistantScreen(initialProjectId: _activeProjectId, onNavigate: _navigate);
       case 8:
-        return const PhasePlaceholderScreen(
-          title: 'Automated Regression Tests',
-          phase: '6–7',
-          description: 'Review recommended tests and run approved checks inside isolated Docker PostgreSQL containers.',
-          features: [
-            'Interactive test checklist (Not Started, In Progress, Passed, Failed).',
-            'Temporary isolated database destroyed after execution.',
-          ],
-        );
+        return RegressionTestsScreen(initialProjectId: _activeProjectId, onNavigate: _navigate);
       case 9:
-        return const PhasePlaceholderScreen(
-          title: 'Impact Reports',
-          phase: '7',
-          description: 'Generate downloadable PDF (ReportLab) and JSON migration impact reports.',
-          features: ['Distinguishes confirmed findings from AI-generated recommendations.'],
-        );
+        return ReportsScreen(initialProjectId: _activeProjectId, onNavigate: _navigate);
       case 10:
-        return const PhasePlaceholderScreen(
-          title: 'Analysis History',
-          phase: '8',
-          description: 'Search, compare, download, and manage historical migration analyses.',
-          features: ['Side-by-side comparison across schema versions and archived reports.'],
-        );
+        return HistoryScreen(initialProjectId: _activeProjectId, onNavigate: _navigate);
       case 11:
         return const SettingsScreen();
       default:
@@ -196,18 +152,6 @@ class _AppShellState extends State<AppShell> {
                                   ),
                                 ),
                               ),
-                              if (item.phaseTag != null)
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                                  decoration: BoxDecoration(
-                                    color: Colors.grey.withValues(alpha: 0.15),
-                                    borderRadius: BorderRadius.circular(4),
-                                  ),
-                                  child: Text(
-                                    item.phaseTag!,
-                                    style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w600),
-                                  ),
-                                ),
                             ],
                           ],
                         ),
@@ -272,7 +216,7 @@ class _AppShellState extends State<AppShell> {
                         ),
                       if (isWide)
                         const StatusBadge(
-                          label: 'Phase 2 Active • Static Safe Analysis',
+                          label: 'All 12 Modules Active • SchemaTix Complete',
                           color: AppColors.success,
                           icon: Icons.verified_user_outlined,
                         ),

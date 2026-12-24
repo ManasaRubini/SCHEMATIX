@@ -27,7 +27,7 @@ def health_check(db: Session = Depends(get_db)) -> dict:
     return {
         "status": "ok" if db_status == "connected" else "degraded",
         "app": settings.APP_NAME,
-        "phase": "Phase 2",
+        "phase": "All Phases Complete (1-8)",
         "database": db_status,
         "dialect": dialect,
         "pgvector_enabled": pgvector_enabled,

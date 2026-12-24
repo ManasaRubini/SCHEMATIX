@@ -8,7 +8,7 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
 
-from app.api import analysis, auth, dashboard, health, projects
+from app.api import ai, analysis, auth, dashboard, dependencies, health, migrations, projects, testing_reports
 from app.core.config import settings
 from app.core.limiter import limiter
 
@@ -81,6 +81,10 @@ def create_app() -> FastAPI:
     app.include_router(auth.router, prefix=prefix)
     app.include_router(projects.router, prefix=prefix)
     app.include_router(analysis.router, prefix=prefix)
+    app.include_router(dependencies.router, prefix=prefix)
+    app.include_router(migrations.router, prefix=prefix)
+    app.include_router(ai.router, prefix=prefix)
+    app.include_router(testing_reports.router, prefix=prefix)
     app.include_router(dashboard.router, prefix=prefix)
 
     @app.get("/", tags=["Root"])

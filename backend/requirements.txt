@@ -18,11 +18,20 @@ tree-sitter>=0.23.0
 tree-sitter-python>=0.23.0
 tree-sitter-java>=0.23.0
 
+# Phase 3 Dependency Graph Engine
+networkx>=3.4.0,<4.0.0
+
+# Phase 5 Agentic AI Orchestration (RAG uses lightweight local embeddings by default;
+# sentence-transformers & external LLM API keys are optional)
+langgraph>=0.2.60
+
+# Phase 7 PDF Reporting
+reportlab>=4.2.0
+
 # Testing
 pytest>=8.3.0,<9.0.0
 httpx>=0.28.0,<1.0.0
 
-# Later Phases (commented out until implemented):
-# Phase 3: networkx
-# Phase 5: sentence-transformers, transformers, langgraph, langchain-core
-# Phase 7: reportlab, docker
+# Optional:
+# Optional ML embeddings: sentence-transformers, transformers
+# Optional Docker SDK (runner uses Docker CLI safely if daemon is running): docker

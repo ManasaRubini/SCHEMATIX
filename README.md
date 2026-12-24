@@ -3,31 +3,39 @@
 **Intelligent Database Migration Impact Analysis Platform**  
 *Predict the Impact. Protect the Code.*
 
-SchemaTix helps developers identify potential application failures before implementing database schema changes by combining deterministic SQLGlot, Python AST, and Tree-sitter analysis, interactive dependency graphs, rule-based risk assessment, RAG-grounded AI recommendations, and isolated regression testing.
+SchemaTix helps developers identify potential application failures before implementing database schema changes by combining deterministic SQLGlot, Python AST, and Tree-sitter analysis, NetworkX dependency graphs, explainable rule-based risk assessment, RAG + 5-agent LangGraph recommendations, isolated Docker regression testing, and ReportLab PDF/JSON reporting.
 
 > **Safety Notice:** SchemaTix never modifies production databases and never executes untrusted uploaded application code on the host system.
 
 ## Tech Stack
 - **Frontend:** Flutter (Web & Windows), Material 3 (Dark mode default — Electric Blue, Purple, Cyan), `dio`, `provider`, `file_picker`, `shared_preferences`, `google_fonts`
 - **Backend:** Python 3.13, FastAPI, Uvicorn, Pydantic v2, SQLAlchemy 2.0, Alembic, Argon2id, PyJWT, SlowAPI
-- **Database:** PostgreSQL (+ `pgvector` ready for Phase 5)
-- **Analyzers:** SQLGlot, Python AST, Tree-sitter (Python & Java)
+- **Database:** PostgreSQL (+ `pgvector` ready for semantic embeddings)
+- **Analyzers & Graph:** SQLGlot, Python AST, Tree-sitter (Python & Java), NetworkX (BFS/DFS)
+- **RAG & Agentic AI:** Local 384-d hashed embedder (optional `sentence-transformers`), `langgraph` 5-agent StateGraph, privacy-gated optional LLM (`ALLOW_EXTERNAL_AI=false` default)
+- **Testing & Reporting:** Ephemeral Docker PostgreSQL runner (with honest static fallback if Docker daemon is stopped), ReportLab PDF & JSON export
 
-## Status
-- **Phase 1 (Complete):** Project structure, FastAPI backend foundation, PostgreSQL relational schema & Alembic migrations, JWT + Argon2id auth with server-side logout revocation, project CRUD & ownership isolation, live dashboard summary, and Flutter Material 3 UI.
-- **Phase 2 (Complete):** Landing Page with interactive sample migration demo, PostgreSQL SQLGlot schema parser, Python AST & Tree-sitter Python/Java source analyzer, safe ZIP extraction (zip-slip/size/count protection), dynamic SQL `Needs Manual Review` detection, Schema Explorer UI, Source Code Analyzer UI, project metadata extensions (`programming_language`, `application_type`, `health_status`, duplicate config), and realistic sample fixtures under `sample_projects/`.
-- **Phases 3–8 (Next):** NetworkX + interactive Flutter Dependency Graph, Migration Impact Analyzer (What-If Simulator) & Risk Assessment Center, pgvector RAG & LangGraph agents (`Ask SchemaTix`), Automated Regression Testing in isolated Docker PostgreSQL, ReportLab PDF/JSON reports, and full Analysis History comparison.
+## All 12 Functional Modules (Phases 1–8 Complete)
+1. **Landing Page** with interactive sample migration demo
+2. **Authentication** (Register, Login, server-side JWT Logout revocation, Argon2id)
+3. **Dashboard** (live DB KPIs, risk distribution bars, recent projects, quick actions)
+4. **My Projects** (CRUD, search, sort, duplicate config, health status)
+5. **Schema Explorer** (PostgreSQL `.sql` upload, SQLGlot parser, PK/FK/indexes, FK highlight, raw SQL)
+6. **Source Analyzer** (`.py`/`.java`/`.sql`/`.zip` upload, zip-slip protection, line viewer, column highlighting, dynamic SQL flags)
+7. **Dependency Graph** (NetworkX BFS/DFS traversal, draggable Flutter canvas, zoom/pan, confirmed vs. uncertain edges, Impact Path Explorer)
+8. **Migration Analyzer & What-If Simulator** (10 schema change types, DDL preview, multi-scenario comparison)
+9. **Risk Assessment Center** (explainable rule-based severity cards, filters, expandable evidence panels)
+10. **AI Assistant & `Ask SchemaTix`** (RAG indexing/retrieval, 5-agent LangGraph pipeline, grounded Q&A with citations, Copy buttons)
+11. **Regression Tests** (generated candidates, manual checklist clearly separated from automated runs, isolated Docker PG runner)
+12. **Impact Reports & Analysis History** (ReportLab PDF + JSON export, searchable history, side-by-side comparison, delete)
 
 ## Quick Start
 
-### 1. Backend (PostgreSQL via Docker Compose or Local)
+### 1. Backend
+Copy `.env.example` to `.env`, configure PostgreSQL credentials (or run with local SQLite for quick testing), then:
 ```powershell
-copy .env.example .env
-# Option A: Start PostgreSQL (+ pgvector) and FastAPI with Docker Compose
-docker compose up --build
-
-# Option B: Run FastAPI locally
 cd backend
+.\.venv\Scripts\alembic.exe upgrade head
 .\.venv\Scripts\uvicorn.exe app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 API Docs: http://127.0.0.1:8000/docs
@@ -37,26 +45,22 @@ API Docs: http://127.0.0.1:8000/docs
 cd flutter_app
 flutter pub get
 flutter run -d chrome
-# Or run as a native Windows desktop app:
+# Or native Windows desktop:
 # flutter run -d windows
-```
-Override the backend URL if needed:
-```powershell
-flutter run -d chrome --dart-define=API_URL=http://127.0.0.1:8000/api
 ```
 
 ## Sample Fixtures
-- `sample_projects/sql_schemas/university_portal.sql` — PostgreSQL schema (`departments`, `students`, `courses`, `enrollments`, `attendance`)
-- `sample_projects/python_sample/student_service.py` — Static + dynamic Python SQL repository
-- `sample_projects/java_sample/EnrollmentRepository.java` — Java JDBC repository with concatenated SQL
+- `sample_projects/sql_schemas/university_portal.sql`
+- `sample_projects/python_sample/student_service.py`
+- `sample_projects/java_sample/EnrollmentRepository.java`
 
-## Testing
+## Automated Tests
 ```powershell
-# Backend (Pytest + HTTPX)
+# Backend (21 Pytest tests across Phases 1–8)
 cd backend
 .\.venv\Scripts\pytest.exe -v
 
-# Frontend (Flutter)
+# Frontend (Flutter analyze, test & web build)
 cd flutter_app
 flutter analyze
 flutter test
