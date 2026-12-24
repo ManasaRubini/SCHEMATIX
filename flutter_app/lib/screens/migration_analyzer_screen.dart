@@ -301,6 +301,7 @@ class _MigrationAnalyzerScreenState extends State<MigrationAnalyzerScreen> {
             SizedBox(
               width: 220,
               child: DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: _selectedProjectId,
                 decoration: const InputDecoration(labelText: 'Project'),
                 items: _projects
@@ -354,8 +355,9 @@ class _MigrationAnalyzerScreenState extends State<MigrationAnalyzerScreen> {
                     runSpacing: 12,
                     children: [
                       SizedBox(
-                        width: 240,
+                        width: 265,
                         child: DropdownButtonFormField<String>(
+                          isExpanded: true,
                           initialValue: _changeType,
                           decoration: const InputDecoration(labelText: 'Modification Type'),
                           items: _changeTypes
@@ -370,6 +372,7 @@ class _MigrationAnalyzerScreenState extends State<MigrationAnalyzerScreen> {
                       SizedBox(
                         width: 210,
                         child: DropdownButtonFormField<String>(
+                          isExpanded: true,
                           initialValue: _targetTable,
                           decoration: const InputDecoration(labelText: 'Target Table'),
                           items: tables
@@ -389,6 +392,7 @@ class _MigrationAnalyzerScreenState extends State<MigrationAnalyzerScreen> {
                         SizedBox(
                           width: 210,
                           child: DropdownButtonFormField<String>(
+                            isExpanded: true,
                             initialValue: columns.any((c) => c.columnName == _targetColumn)
                                 ? _targetColumn
                                 : (columns.isNotEmpty ? columns.first.columnName : null),
@@ -430,6 +434,7 @@ class _MigrationAnalyzerScreenState extends State<MigrationAnalyzerScreen> {
                         SizedBox(
                           width: 190,
                           child: DropdownButtonFormField<String>(
+                            isExpanded: true,
                             initialValue: _constraintType,
                             decoration: const InputDecoration(labelText: 'Constraint'),
                             items: const [
@@ -446,6 +451,7 @@ class _MigrationAnalyzerScreenState extends State<MigrationAnalyzerScreen> {
                         SizedBox(
                           width: 200,
                           child: DropdownButtonFormField<String>(
+                            isExpanded: true,
                             initialValue: tables.any((t) => t.tableName == _refTable)
                                 ? _refTable
                                 : tables.first.tableName,

@@ -310,6 +310,7 @@ class _DependencyGraphScreenState extends State<DependencyGraphScreen> {
                       SizedBox(
                         width: 200,
                         child: DropdownButtonFormField<String>(
+                          isExpanded: true,
                           initialValue: _selectedProjectId,
                           decoration: const InputDecoration(labelText: 'Project'),
                           items: _projects

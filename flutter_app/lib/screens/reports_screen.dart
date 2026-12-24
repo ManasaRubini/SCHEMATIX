@@ -193,6 +193,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 SizedBox(
                   width: 220,
                   child: DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: _selectedProjectId,
                     decoration: const InputDecoration(labelText: 'Project'),
                     items: _projects

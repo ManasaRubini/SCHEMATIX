@@ -249,7 +249,14 @@ class _AppShellState extends State<AppShell> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(user?.fullName ?? '', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-                                    Text(user?.email ?? '', style: TextStyle(fontSize: 10, color: Colors.grey.shade500)),
+                                    ConstrainedBox(
+                                      constraints: const BoxConstraints(maxWidth: 190),
+                                      child: Text(
+                                        user?.email ?? '',
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(fontSize: 10, color: Colors.grey.shade500),
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ],

@@ -95,6 +95,7 @@ class _ProjectFormDialogState extends State<ProjectFormDialog> {
                   children: [
                     Expanded(
                       child: DropdownButtonFormField<String>(
+                        isExpanded: true,
                         initialValue: _dbType,
                         decoration: const InputDecoration(labelText: 'Database'),
                         items: const [
@@ -106,6 +107,7 @@ class _ProjectFormDialogState extends State<ProjectFormDialog> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: DropdownButtonFormField<String>(
+                        isExpanded: true,
                         initialValue: _language,
                         decoration: const InputDecoration(labelText: 'Language'),
                         items: const [
@@ -121,6 +123,7 @@ class _ProjectFormDialogState extends State<ProjectFormDialog> {
                 ),
                 const SizedBox(height: 14),
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: _appType,
                   decoration: const InputDecoration(labelText: 'Application Type'),
                   items: const [

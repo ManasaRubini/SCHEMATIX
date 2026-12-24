@@ -168,6 +168,7 @@ class _RegressionTestsScreenState extends State<RegressionTestsScreen> {
                 SizedBox(
                   width: 200,
                   child: DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: _selectedProjectId,
                     decoration: const InputDecoration(labelText: 'Project'),
                     items: _projects
@@ -232,17 +233,19 @@ class _RegressionTestsScreenState extends State<RegressionTestsScreen> {
                       spacing: 10,
                       runSpacing: 8,
                       children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 6,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             StatusBadge(label: t['priority']?.toString() ?? 'MEDIUM', color: AppColors.riskColor(t['priority']?.toString() ?? 'MEDIUM')),
-                            const SizedBox(width: 8),
                             Text(t['test_name']?.toString() ?? '', style: const TextStyle(fontWeight: FontWeight.w700)),
                           ],
                         ),
                         SizedBox(
-                          width: 195,
+                          width: 235,
                           child: DropdownButtonFormField<String>(
+                            isExpanded: true,
                             initialValue: ['generated', 'manual_not_started', 'manual_in_progress', 'manual_passed', 'manual_failed'].contains(status) ? status : 'generated',
                             decoration: const InputDecoration(isDense: true, labelText: 'Checklist Status'),
                             items: const [

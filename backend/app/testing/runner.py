@@ -116,10 +116,12 @@ def recommend_regression_tests(
 
         for f in findings[:4]:
             if f.affected_query:
-                fn = f.function_name or f.source_file or target
+                loc = f"{f.source_file}:{f.line_number}" if f.line_number else (f.source_file or target)
+                fn = f.function_name or loc
+                label = f"{fn} ({loc})" if f.function_name else loc
                 candidates.append(
                     {
-                        "test_name": f"SQL Compatibility: {fn}",
+                        "test_name": f"SQL Compatibility: {label}",
                         "category": "sql_compatibility",
                         "purpose": f"Verify SQL query at {f.source_file}:{f.line_number or '?'} works after migration.",
                         "affected_component": fn,

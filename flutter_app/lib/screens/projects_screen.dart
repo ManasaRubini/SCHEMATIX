@@ -192,6 +192,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
             SizedBox(
               width: 190,
               child: DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: _sortBy,
                 decoration: const InputDecoration(labelText: 'Sort by'),
                 items: const [
