@@ -134,6 +134,90 @@ class _SchemaExplorerScreenState extends State<SchemaExplorerScreen> {
     }
   }
 
+  Future<void> _openCompareDialog() async {
+    final versions = _schema?.versions ?? [];
+    if (_selectedProjectId == null || versions.length < 2) {
+      _toast('Upload at least 2 schema versions to compare differences.');
+      return;
+    }
+    try {
+      final newest = await _analysisService.getSchema(_selectedProjectId!, versionId: versions.first.id);
+      final previous = await _analysisService.getSchema(_selectedProjectId!, versionId: versions[1].id);
+      final oldMap = {for (final t in previous.tables) t.tableName: t};
+      final newMap = {for (final t in newest.tables) t.tableName: t};
+
+      final diffs = <(String, String, Color)>[];
+      for (final name in newMap.keys) {
+        if (!oldMap.containsKey(name)) {
+          diffs.add(('ADDED TABLE', name, AppColors.success));
+        } else {
+          final oldCols = {for (final c in oldMap[name]!.columns) c.columnName: c};
+          final newCols = {for (final c in newMap[name]!.columns) c.columnName: c};
+          for (final cname in newCols.keys) {
+            if (!oldCols.containsKey(cname)) {
+              diffs.add(('ADDED COL', '$name.$cname (${newCols[cname]!.dataType})', AppColors.success));
+            } else if (oldCols[cname]!.dataType != newCols[cname]!.dataType ||
+                oldCols[cname]!.isNullable != newCols[cname]!.isNullable) {
+              diffs.add((
+                'MODIFIED',
+                '$name.$cname: ${oldCols[cname]!.dataType} → ${newCols[cname]!.dataType}',
+                AppColors.warning,
+              ));
+            }
+          }
+          for (final cname in oldCols.keys) {
+            if (!newCols.containsKey(cname)) {
+              diffs.add(('REMOVED COL', '$name.$cname', AppColors.critical));
+            }
+          }
+        }
+      }
+      for (final name in oldMap.keys) {
+        if (!newMap.containsKey(name)) {
+          diffs.add(('REMOVED TABLE', name, AppColors.critical));
+        }
+      }
+
+      if (!mounted) return;
+      showDialog(
+        context: context,
+        builder: (_) => AlertDialog(
+          title: Text('Schema Diff: v${previous.versionNumber} → v${newest.versionNumber}'),
+          content: SizedBox(
+            width: 560,
+            child: diffs.isEmpty
+                ? const Text('No structural differences detected between the two latest versions.')
+                : SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: diffs
+                          .map((d) => Padding(
+                                padding: const EdgeInsets.only(bottom: 8),
+                                child: Row(
+                                  children: [
+                                    StatusBadge(label: d.$1, color: d.$3),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Text(d.$2, style: GoogleFonts.jetBrainsMono(fontSize: 12)),
+                                    ),
+                                  ],
+                                ),
+                              ))
+                          .toList(),
+                    ),
+                  ),
+          ),
+          actions: [
+            ElevatedButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Close')),
+          ],
+        ),
+      );
+    } catch (e) {
+      _toast(extractApiError(e, 'Failed to compare schema versions.'));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_loadingProjects) {
@@ -285,6 +369,12 @@ class _SchemaExplorerScreenState extends State<SchemaExplorerScreen> {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text('${tables.length} tables • ${rels.length} FK links', style: Theme.of(context).textTheme.bodySmall),
+                  if ((_schema?.versions.length ?? 0) >= 2)
+                    OutlinedButton.icon(
+                      onPressed: _openCompareDialog,
+                      icon: const Icon(Icons.compare_arrows_rounded, size: 16),
+                      label: const Text('Compare Versions'),
+                    ),
                   OutlinedButton.icon(
                     onPressed: () => setState(() => _showFullSql = !_showFullSql),
                     icon: const Icon(Icons.code, size: 16),

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -6,6 +7,7 @@ import '../core/formatters.dart';
 import '../models/project_model.dart';
 import '../services/ops_service.dart';
 import '../services/project_service.dart';
+import '../utils/file_download.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/status_badge.dart';
 
@@ -112,6 +114,18 @@ class _ReportsScreenState extends State<ReportsScreen> {
               icon: const Icon(Icons.copy, size: 16),
               label: const Text('Copy JSON'),
             ),
+            OutlinedButton.icon(
+              onPressed: () {
+                final ok = triggerBrowserDownload(
+                  filename: 'schematix_report_${reportId.substring(0, 8)}.json',
+                  bytes: Uint8List.fromList(utf8.encode(pretty)),
+                  mimeType: 'application/json',
+                );
+                _toast(ok ? 'JSON report downloaded.' : 'JSON download triggered (copy available above on desktop).');
+              },
+              icon: const Icon(Icons.download, size: 16),
+              label: const Text('Download'),
+            ),
             ElevatedButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Close')),
           ],
         ),
@@ -126,7 +140,16 @@ class _ReportsScreenState extends State<ReportsScreen> {
     try {
       final bytes = await _opsService.fetchReportPdfBytes(_selectedProjectId!, reportId);
       final kb = (bytes.length / 1024).toStringAsFixed(1);
-      _toast('PDF ready ($kb KB) — generated with ReportLab at /api/projects/$_selectedProjectId/reports/$reportId/pdf');
+      final downloaded = triggerBrowserDownload(
+        filename: 'schematix_report_${reportId.substring(0, 8)}.pdf',
+        bytes: Uint8List.fromList(bytes),
+        mimeType: 'application/pdf',
+      );
+      _toast(
+        downloaded
+            ? 'Downloaded schematix_report_${reportId.substring(0, 8)}.pdf ($kb KB).'
+            : 'PDF ready ($kb KB) — generated with ReportLab at /api/projects/$_selectedProjectId/reports/$reportId/pdf',
+      );
     } catch (e) {
       _toast(extractApiError(e));
     }
